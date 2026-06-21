@@ -1,0 +1,273 @@
+{% extends 'base.html' %} {% block title %}Exam Analytics - Smart Exam
+Evaluator{% endblock %} {% block content %}
+<div class="container">
+  <div class="row mb-4">
+    <div class="col">
+      <h1><i class="fas fa-chart-bar"></i> {{ exam.title }} - Analytics</h1>
+      <p class="text-muted">
+        {{ exam.subject }} · {{ exam.total_marks }} marks
+      </p>
+    </div>
+  </div>
+
+  <!-- Statistics Cards -->
+  <div class="row mb-4">
+    <div class="col-md-3">
+      <div class="card text-center">
+        <div class="card-body">
+          <h5 class="card-title">Total Submissions</h5>
+          <h2 class="text-primary">{{ total_submissions }}</h2>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="card text-center">
+        <div class="card-body">
+          <h5 class="card-title">Evaluated</h5>
+          <h2 class="text-success">{{ evaluated_submissions }}</h2>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="card text-center">
+        <div class="card-body">
+          <h5 class="card-title">Average Marks</h5>
+          <h2 class="text-info">
+            {{ avg_marks|floatformat:1 }}/{{ exam.total_marks }}
+          </h2>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="card text-center">
+        <div class="card-body">
+          <h5 class="card-title">Average %</h5>
+          <h2 class="text-warning">{{ avg_percentage|floatformat:1 }}%</h2>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Grade Distribution Chart -->
+  <div class="row mb-4">
+    <div class="col-lg-6 mb-3">
+      <div class="card h-100">
+        <div class="card-header bg-primary text-white">
+          <h5 class="mb-0">Grade Distribution</h5>
+        </div>
+        <div class="card-body">
+          <canvas id="gradeChart" height="120"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <!-- Performance Metrics -->
+    <div class="col-lg-6 mb-3">
+      <div class="card h-100">
+        <div class="card-header bg-success text-white">
+          <h5 class="mb-0">Performance Metrics</h5>
+        </div>
+        <div class="card-body">
+          <table class="table table-sm">
+            <tr>
+              <td>Passing Rate (≥50%)</td>
+              <td><strong id="passing-rate">-</strong></td>
+            </tr>
+            <tr>
+              <td>Failing Rate</td>
+              <td><strong id="failing-rate">-</strong></td>
+            </tr>
+            <tr>
+              <td>Median Percentage</td>
+              <td><strong id="median-percentage">-</strong></td>
+            </tr>
+            <tr>
+              <td>Highest Score</td>
+              <td><strong id="highest-score">-</strong></td>
+            </tr>
+            <tr>
+              <td>Lowest Score</td>
+              <td><strong id="lowest-score">-</strong></td>
+            </tr>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Subject-Level Performance -->
+  <div class="row mb-4">
+    <div class="col-md-12">
+      <div class="card">
+        <div class="card-header bg-info text-white">
+          <h5 class="mb-0">Subject Comparison</h5>
+        </div>
+        <div class="card-body">
+          <div class="row text-center">
+            <div class="col-sm-4 mb-3 mb-sm-0">
+              <div class="p-3 bg-light rounded">
+                <h6>Subject Average %</h6>
+                <h3>{{ subject_avg_percentage }}%</h3>
+                <small class="text-muted">Across all exams in {{ exam.subject }}</small>
+              </div>
+            </div>
+            <div class="col-sm-4 mb-3 mb-sm-0">
+              <div class="p-3 bg-light rounded">
+                <h6>Subject Passing Rate</h6>
+                <h3>{{ subject_pass_rate }}%</h3>
+                <small class="text-muted">Students scoring ≥50%</small>
+              </div>
+            </div>
+            <div class="col-sm-4">
+              <div class="p-3 bg-light rounded">
+                <h6>Subject Exams</h6>
+                <h3>{{ subject_total_exams }}</h3>
+                <small class="text-muted">Created by you in {{ exam.subject }}</small>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Student Performance Tables -->
+  <div class="row mb-4">
+    <div class="col-lg-6 mb-3">
+      <div class="card h-100">
+        <div class="card-header bg-secondary text-white">
+          <h5 class="mb-0">Top Performing Students</h5>
+        </div>
+        <div class="card-body p-0">
+          <div class="table-responsive">
+            <table class="table table-sm mb-0">
+              <thead>
+                <tr>
+                  <th>Student</th>
+                  <th>Marks</th>
+                  <th>%</th>
+                  <th>Grade</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for student in student_performance|slice:":5" %}
+                <tr>
+                  <td>{{ student.student }}</td>
+                  <td>{{ student.marks }}</td>
+                  <td>{{ student.percentage }}%</td>
+                  <td>{{ student.grade }}</td>
+                </tr>
+                {% empty %}
+                <tr>
+                  <td colspan="4" class="text-center text-muted">No evaluated results yet.</td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-lg-6 mb-3">
+      <div class="card h-100">
+        <div class="card-header bg-danger text-white">
+          <h5 class="mb-0">Students Needing Attention</h5>
+        </div>
+        <div class="card-body p-0">
+          <div class="table-responsive">
+            <table class="table table-sm mb-0">
+              <thead>
+                <tr>
+                  <th>Student</th>
+                  <th>Marks</th>
+                  <th>%</th>
+                  <th>Grade</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for student in student_performance|slice:"-5:" %}
+                <tr>
+                  <td>{{ student.student }}</td>
+                  <td>{{ student.marks }}</td>
+                  <td>{{ student.percentage }}%</td>
+                  <td>{{ student.grade }}</td>
+                </tr>
+                {% empty %}
+                <tr>
+                  <td colspan="4" class="text-center text-muted">No evaluated results yet.</td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Back Button -->
+  <div>
+    <a href="{% url 'exam_detail' exam.pk %}" class="btn btn-secondary">
+      <i class="fas fa-arrow-left"></i> Back to Exam
+    </a>
+  </div>
+</div>
+
+<!-- Chart.js -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js@3.9.1/dist/chart.min.js"></script>
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+    const gradeDistribution = JSON.parse("{{ grade_distribution|escapejs }}");
+    const sortedGrades = ['A', 'B', 'C', 'D', 'F'];
+    const gradeCounts = sortedGrades.map((grade) => gradeDistribution[grade] || 0);
+
+    const ctx = document.getElementById("gradeChart").getContext("2d");
+    new Chart(ctx, {
+      type: "bar",
+      data: {
+        labels: sortedGrades,
+        datasets: [
+          {
+            label: "Number of Students",
+            data: gradeCounts,
+            backgroundColor: [
+              "#28a745",
+              "#007bff",
+              "#ffc107",
+              "#fd7e14",
+              "#dc3545",
+            ],
+            borderRadius: 6,
+          },
+        ],
+      },
+      options: {
+        responsive: true,
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            callbacks: {
+              label: function (context) {
+                return `${context.parsed.y} student${context.parsed.y === 1 ? '' : 's'}`;
+              },
+            },
+          },
+        },
+        scales: {
+          y: {
+            beginAtZero: true,
+            ticks: { stepSize: 1 },
+          },
+        },
+      },
+    });
+
+    document.getElementById('passing-rate').textContent = '{{ passing_rate }}%';
+    document.getElementById('failing-rate').textContent = '{{ failing_rate }}%';
+    document.getElementById('median-percentage').textContent = '{{ median_percentage }}%';
+    document.getElementById('highest-score').textContent = '{{ highest_score }}';
+    document.getElementById('lowest-score').textContent = '{{ lowest_score }}';
+  });
+</script>
+{% endblock %}

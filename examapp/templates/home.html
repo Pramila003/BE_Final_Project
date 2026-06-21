@@ -1,0 +1,84 @@
+{% extends 'base.html' %} {% block title %}Home - Smart Exam Evaluator{% endblock %} {% block content %}
+<div class="container">
+  <div
+    class="row align-items-center justify-content-center"
+    style="min-height: 60vh"
+  >
+    <div class="col-md-8 text-center">
+      <h1 class="display-4 mb-4">
+        <i class="fas fa-graduation-cap text-primary"></i> Smart Exam Evaluator
+      </h1>
+      <p class="lead mb-4">
+        Automated examination evaluation system with OCR technology and
+        NLP-based answer evaluation
+      </p>
+
+      <div class="row mt-5">
+        <div class="col-md-6 mb-3">
+          <div class="card shadow-sm">
+            <div class="card-body">
+              <i class="fas fa-user-graduate fa-3x text-info mb-3"></i>
+              <h5 class="card-title">For Students</h5>
+              <p class="card-text">
+                Submit your answer sheets and track your performance
+              </p>
+              <a href="{% url 'student_signup' %}" class="btn btn-info"
+                >Student Signup</a
+              >
+            </div>
+          </div>
+        </div>
+        <div class="col-md-6 mb-3">
+          <div class="card shadow-sm">
+            <div class="card-body">
+              <i class="fas fa-chalkboard-user fa-3x text-warning mb-3"></i>
+              <h5 class="card-title">For Teachers</h5>
+              <p class="card-text">
+                Create exams and evaluate student answers efficiently
+              </p>
+              <a href="{% url 'teacher_signup' %}" class="btn btn-warning"
+                >Teacher Signup</a
+              >
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="mt-5">
+        <p>
+          Already have an account?
+          <a href="{% url 'login' %}" class="btn btn-primary">Login Here</a>
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Features Section -->
+  <div class="row mt-5 py-5">
+    <div class="col-md-4 mb-4">
+      <div class="text-center">
+        <i class="fas fa-file-pdf fa-3x text-danger mb-3"></i>
+        <h5>File Processing</h5>
+        <p>Support for PDF, images, and Word documents with OCR technology</p>
+      </div>
+    </div>
+    <div class="col-md-4 mb-4">
+      <div class="text-center">
+        <i class="fas fa-brain fa-3x text-success mb-3"></i>
+        <h5>Smart Evaluation</h5>
+        <p>
+          NLP-based similarity matching and keyword analysis for accurate
+          results
+        </p>
+      </div>
+    </div>
+    <div class="col-md-4 mb-4">
+      <div class="text-center">
+        <i class="fas fa-chart-line fa-3x text-primary mb-3"></i>
+        <h5>Career Roadmap</h5>
+        <p>Personalized career suggestions based on performance analysis</p>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

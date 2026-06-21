@@ -1,0 +1,178 @@
+{% extends 'base.html' %} {% block title %}Student Dashboard - Smart Exam
+Evaluator{% endblock %} {% block content %}
+<div class="container">
+  <div class="row mb-4">
+    <div class="col">
+      <h1><i class="fas fa-tachometer-alt"></i> Student Dashboard</h1>
+      <p class="text-muted">Welcome, {{ user.first_name }}!</p>
+    </div>
+  </div>
+
+  <!-- Statistics Row -->
+  <div class="row mb-4">
+    <div class="col-md-3 mb-3">
+      <div class="card bg-primary text-white">
+        <div class="card-body">
+          <h5 class="card-title">Total Exams</h5>
+          <h2>{{ total_exams_available }}</h2>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-3 mb-3">
+      <div class="card bg-success text-white">
+        <div class="card-body">
+          <h5 class="card-title">Exams Attempted</h5>
+          <h2>{{ total_exams_attempted }}</h2>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-3 mb-3">
+      <div class="card bg-info text-white">
+        <div class="card-body">
+          <h5 class="card-title">Average Score</h5>
+          <h2>{{ avg_percentage|floatformat:1 }}%</h2>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-3 mb-3">
+      <div class="card bg-warning text-white">
+        <div class="card-body">
+          <h5 class="card-title">Pending Exams</h5>
+          <h2>{{ pending_exams.count }}</h2>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row">
+    <!-- Available Exams -->
+    <div class="col-md-6 mb-4">
+      <div class="card">
+        <div class="card-header bg-primary text-white">
+          <h5 class="mb-0">Available Exams</h5>
+        </div>
+        <div class="card-body">
+          {% if pending_exams %}
+          <div class="list-group">
+            {% for exam in pending_exams|slice:":3" %}
+            <a
+              href="{% url 'exam_detail' exam.pk %}"
+              class="list-group-item list-group-item-action"
+            >
+              <div class="d-flex w-100 justify-content-between">
+                <h6 class="mb-1">{{ exam.title }}</h6>
+                <small>{{ exam.total_marks }} marks</small>
+              </div>
+              <p class="mb-1">{{ exam.subject }}</p>
+              <small class="text-muted"
+                >{{ exam.exam_date|date:"d M, Y H:i" }}</small
+              >
+            </a>
+            {% endfor %}
+          </div>
+          <a href="{% url 'exam_list' %}" class="btn btn-sm btn-primary mt-3"
+            >View All Exams</a
+          >
+          {% else %}
+          <p class="text-muted">No pending exams. Check back soon!</p>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+    <!-- Recent Results -->
+    <div class="col-md-6 mb-4">
+      <div class="card">
+        <div class="card-header bg-success text-white">
+          <h5 class="mb-0">Recent Results</h5>
+        </div>
+        <div class="card-body">
+          {% if recent_results %}
+          <div class="list-group">
+            {% for result in recent_results %}
+            <a
+              href="{% url 'view_result' answer_sheet_pk=result.answer_sheet.pk %}"
+              class="list-group-item list-group-item-action"
+            >
+              <div class="d-flex w-100 justify-content-between">
+                <h6 class="mb-1">{{ result.answer_sheet.exam.title }}</h6>
+                <span class="badge bg-{{ result.grade|lower }}-badge"
+                  >{{ result.obtained_marks }}/{{
+                  result.answer_sheet.exam.total_marks }}</span
+                >
+              </div>
+              <p class="mb-1">
+                Grade: <strong>{{ result.grade }}</strong> ({{
+                result.percentage|floatformat:1 }}%)
+              </p>
+              <small class="text-muted"
+                >{{ result.created_at|date:"d M, Y" }}</small
+              >
+              <div class="mt-1 text-truncate" style="max-width: 420px;">
+                {% if result.teacher_feedback %}
+                <small class="text-dark">{{ result.teacher_feedback|truncatechars:60 }}</small>
+                {% elif result.feedback %}
+                <small class="text-muted">{{ result.feedback|truncatechars:60 }}</small>
+                {% else %}
+                <small class="text-muted">No feedback yet</small>
+                {% endif %}
+              </div>
+            </a>
+            {% endfor %}
+          </div>
+          <a
+            href="{% url 'student_results' %}"
+            class="btn btn-sm btn-success mt-3"
+            >View All Results</a
+          >
+          {% else %}
+          <p class="text-muted">
+            No results yet. Submit an exam to see your results here.
+          </p>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Quick Actions -->
+  <div class="row">
+    <div class="col">
+      <div class="card">
+        <div class="card-header">
+          <h5 class="mb-0">Quick Actions</h5>
+        </div>
+        <div class="card-body">
+          <a href="{% url 'exam_list' %}" class="btn btn-primary me-2">
+            <i class="fas fa-list"></i> View All Exams
+          </a>
+          <a href="{% url 'student_results' %}" class="btn btn-success me-2">
+            <i class="fas fa-chart-bar"></i> View Results
+          </a>
+          <a href="{% url 'career_roadmap' %}" class="btn btn-info">
+            <i class="fas fa-road"></i> Career Roadmap
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+  .bg-a-badge {
+    background-color: #28a745 !important;
+  }
+  .bg-b-badge {
+    background-color: #007bff !important;
+  }
+  .bg-c-badge {
+    background-color: #ffc107 !important;
+  }
+  .bg-d-badge {
+    background-color: #fd7e14 !important;
+  }
+  .bg-f-badge {
+    background-color: #dc3545 !important;
+  }
+</style>
+{% endblock %}

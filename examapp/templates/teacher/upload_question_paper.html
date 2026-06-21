@@ -1,0 +1,71 @@
+{% extends 'base.html' %} {% block title %}Upload Question Paper - Smart Exam
+Evaluator{% endblock %} {% block content %}
+<div class="container">
+  <div class="row justify-content-center">
+    <div class="col-md-8">
+      <div class="card shadow mt-4 mb-4">
+        <div class="card-body p-5">
+          <h3 class="card-title mb-4">
+            <i class="fas fa-upload"></i> Upload Question Paper
+          </h3>
+          <p class="text-muted">Exam: <strong>{{ exam.title }}</strong></p>
+
+          <form method="POST" enctype="multipart/form-data">
+            {% csrf_token %}
+
+            <div class="mb-3">
+              <label for="{{ form.file.id_for_label }}" class="form-label"
+                >Select Question Paper File</label
+              >
+              <div class="input-group">
+                {{ form.file }}
+                <span class="input-group-text"
+                  ><i class="fas fa-paperclip"></i
+                ></span>
+              </div>
+              <small class="form-text text-muted">
+                Supported formats: PDF, JPG, PNG, DOC, DOCX (Max 30MB)
+              </small>
+              {% if form.file.errors %}
+              <div class="text-danger small mt-2">{{ form.file.errors }}</div>
+              {% endif %}
+            </div>
+
+            <div class="alert alert-info">
+              <i class="fas fa-info-circle"></i>
+              <strong>Note:</strong>
+              <ul class="mb-0">
+                <li>Scanned PDFs and images will be processed with OCR</li>
+                <li>Text will be extracted and stored for reference</li>
+                <li>
+                  The extracted text will be displayed to teachers during
+                  evaluation
+                </li>
+              </ul>
+            </div>
+
+            <div class="d-flex justify-content-between">
+              <a
+                href="{% url 'exam_detail' exam.pk %}"
+                class="btn btn-secondary"
+                >Cancel</a
+              >
+              <button type="submit" class="btn btn-primary">
+                Upload Question Paper
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+  form input[type="file"] {
+    padding: 0.75rem;
+    border: 1px solid #ddd;
+    border-radius: 0.25rem;
+  }
+</style>
+{% endblock %}

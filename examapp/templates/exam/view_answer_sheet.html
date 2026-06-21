@@ -1,0 +1,84 @@
+{% extends 'base.html' %} {% block title %}View Answer Sheet - Smart Exam
+Evaluator{% endblock %} {% block content %}
+<div class="container">
+  <div class="row mb-4">
+    <div class="col">
+      <h1><i class="fas fa-file-text"></i> Answer Sheet</h1>
+      <p class="text-muted">
+        Exam: <strong>{{ answer_sheet.exam.title }}</strong> · Student:
+        <strong>{{ answer_sheet.student.get_full_name }}</strong>
+      </p>
+    </div>
+  </div>
+
+  <div class="row mb-4">
+    <div class="col">
+      <div class="card">
+        <div class="card-header">
+          <h5 class="mb-0">Answer Sheet Details</h5>
+        </div>
+        <div class="card-body">
+          <div class="row">
+            <div class="col-md-4">
+              <p>
+                <strong>Status:</strong>
+                <span
+                  class="badge bg-{% if answer_sheet.status == 'reviewed' %}success{% elif answer_sheet.status == 'evaluated' %}primary{% else %}warning{% endif %}"
+                >
+                  {{ answer_sheet.get_status_display }}
+                </span>
+              </p>
+            </div>
+            <div class="col-md-4">
+              <p>
+                <strong>Submitted:</strong> {{ answer_sheet.uploaded_at|date:"d
+                M, Y H:i" }}
+              </p>
+            </div>
+            <div class="col-md-4">
+              <p><strong>File:</strong> {{ answer_sheet.file.name }}</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Extracted Text -->
+  <div class="row">
+    <div class="col">
+      <div class="card">
+        <div class="card-header bg-primary text-white">
+          <h5 class="mb-0">Extracted Answer Text (OCR)</h5>
+        </div>
+        <div
+          class="card-body"
+          style="max-height: 600px; overflow-y: auto; background-color: #f8f9fa"
+        >
+          <pre style="white-space: pre-wrap; word-wrap: break-word">
+{{ answer_sheet.extracted_text }}</pre
+          >
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Action Buttons -->
+  <div class="mt-4">
+    <a href="{{ answer_sheet.file.url }}" class="btn btn-primary" download>
+      <i class="fas fa-download"></i> Download Original File
+    </a>
+    {% if has_result %}
+    <a href="{% url 'view_result' answer_sheet_pk=answer_sheet.pk %}" class="btn btn-success">
+      <i class="fas fa-check-circle"></i> View Result
+    </a>
+    {% endif %}
+    <a
+      href="{% url 'exam_detail' answer_sheet.exam.pk %}"
+      class="btn btn-secondary"
+    >
+      <i class="fas fa-arrow-left"></i> Back to Exam
+    </a>
+  </div>
+</div>
+{% endblock %}

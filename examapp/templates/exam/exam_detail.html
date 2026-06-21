@@ -1,0 +1,203 @@
+{% extends 'base.html' %} {% block title %}{{ exam.title }} - Smart Exam
+Evaluator{% endblock %} {% block content %}
+<div class="container">
+  <div class="row mb-4">
+    <div class="col">
+      <h1><i class="fas fa-file-alt"></i> {{ exam.title }}</h1>
+      <p class="text-muted">
+        {{ exam.subject }} • {{ exam.total_marks }} marks • {{ exam.duration }}
+        minutes
+      </p>
+    </div>
+    {% if user.is_staff and user == exam.teacher %}
+    <div class="col-md-auto">
+      <div class="btn-group" role="group">
+        <a
+          href="{% url 'upload_question_paper' exam.pk %}"
+          class="btn btn-primary"
+        >
+          <i class="fas fa-upload"></i> Upload Questions
+        </a>
+        <a href="{% url 'define_criteria' exam.pk %}" class="btn btn-warning">
+          <i class="fas fa-cog"></i> Set Criteria
+        </a>
+        <a href="{% url 'exam_analytics' exam.pk %}" class="btn btn-info">
+          <i class="fas fa-chart-bar"></i> Analytics
+        </a>
+        <a href="{% url 'delete_exam' exam.pk %}" class="btn btn-danger">
+          <i class="fas fa-trash"></i> Delete
+        </a>
+      </div>
+    </div>
+    {% elif not user.is_staff and not has_submitted %}
+    <div class="col-md-auto">
+      <a
+        href="{% url 'submit_answer_sheet' exam.pk %}"
+        class="btn btn-success btn-lg"
+      >
+        <i class="fas fa-paper-plane"></i> Submit Answer
+      </a>
+    </div>
+    {% endif %}
+  </div>
+
+  <!-- Exam Info -->
+  <div class="row mb-4">
+    <div class="col-md-6">
+      <div class="card">
+        <div class="card-body">
+          <p>
+            <strong>Status:</strong>
+            <span
+              class="badge bg-{% if exam.status == 'published' %}success{% elif exam.status == 'draft' %}warning{% else %}danger{% endif %}"
+            >
+              {{ exam.get_status_display }}
+            </span>
+          </p>
+          <p>
+            <strong>Exam Date:</strong> {{ exam.exam_date|date:"d M, Y H:i" }}
+          </p>
+          <p><strong>Created:</strong> {{ exam.created_at|date:"d M, Y" }}</p>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-6">
+      <div class="card">
+        <div class="card-body">
+          <p><strong>Description:</strong></p>
+          <p>{{ exam.description|truncatewords:30 }}</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Question Paper & Answer Sheets -->
+  <div class="row">
+    {% if user.is_staff and user == exam.teacher %}
+    <!-- Teacher View -->
+    <div class="col-md-6 mb-4">
+      <div class="card">
+        <div class="card-header bg-primary text-white">
+          <h5 class="mb-0">Question Paper</h5>
+        </div>
+        <div class="card-body">
+          {% if exam.question_paper %}
+          <p><strong>File:</strong> {{ exam.question_paper.file.name }}</p>
+          <p>
+            <strong>Uploaded:</strong> {{
+            exam.question_paper.uploaded_at|date:"d M, Y H:i" }}
+          </p>
+          <a
+            href="{{ exam.question_paper.file.url }}"
+            class="btn btn-sm btn-primary"
+            target="_blank"
+          >
+            <i class="fas fa-download"></i> Download
+          </a>
+          {% else %}
+          <p class="text-muted">No question paper uploaded yet.</p>
+          <a
+            href="{% url 'upload_question_paper' exam.pk %}"
+            class="btn btn-sm btn-primary"
+          >
+            Upload
+          </a>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+    <div class="col-md-6 mb-4">
+      <div class="card">
+        <div class="card-header bg-success text-white">
+          <h5 class="mb-0">Answer Sheets Submitted</h5>
+        </div>
+        <div class="card-body">
+          <p><strong>Total Submissions:</strong> {{ answer_sheets.count }}</p>
+          <p>
+            <strong>Evaluated:</strong> {{
+            answer_sheets|dictsort:"status"|length }}
+          </p>
+          {% if answer_sheets %}
+          <div class="list-group mt-3">
+            {% for sheet in answer_sheets|slice:":5" %}
+            <a
+              href="{% url 'evaluate_answer_sheet' sheet.pk %}"
+              class="list-group-item list-group-item-action"
+            >
+              <div class="d-flex justify-content-between">
+                <strong>{{ sheet.student.get_full_name }}</strong>
+                <span
+                  class="badge bg-{% if sheet.status == 'reviewed' %}success{% else %}warning{% endif %}"
+                >
+                  {{ sheet.get_status_display }}
+                </span>
+              </div>
+            </a>
+            {% endfor %}
+          </div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+    {% else %}
+    <!-- Student View -->
+    <div class="col-md-6 mb-4">
+      <div class="card">
+        <div class="card-header bg-primary text-white">
+          <h5 class="mb-0">Question Paper</h5>
+        </div>
+        <div class="card-body">
+          {% if exam.question_paper %}
+          <a
+            href="{% url 'view_question_paper' exam.pk %}"
+            class="btn btn-primary"
+          >
+            <i class="fas fa-eye"></i> View Question Paper
+          </a>
+          {% else %}
+          <p class="text-muted">Question paper will be available soon.</p>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+    <div class="col-md-6 mb-4">
+      <div class="card">
+        <div class="card-header bg-success text-white">
+          <h5 class="mb-0">Your Submission</h5>
+        </div>
+        <div class="card-body">
+          {% if has_submitted %} {% with submission=answer_sheets.0 %}
+          <p>
+            <strong>Status:</strong>
+            <span class="badge bg-success"
+              >{{ submission.get_status_display }}</span
+            >
+          </p>
+          <p>
+            <strong>Submitted:</strong> {{ submission.uploaded_at|date:"d M, Y
+            H:i" }}
+          </p>
+          <a
+            href="{% url 'view_result' answer_sheet_pk=submission.pk %}"
+            class="btn btn-sm btn-primary"
+          >
+            View Result
+          </a>
+          {% endwith %} {% else %}
+          <p class="text-muted">You haven't submitted any answer sheet yet.</p>
+          <a
+            href="{% url 'submit_answer_sheet' exam.pk %}"
+            class="btn btn-primary"
+          >
+            Submit Answer Sheet
+          </a>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

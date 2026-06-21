@@ -1,0 +1,194 @@
+{% extends 'base.html' %}
+
+{% block title %}View Result - Smart Exam Evaluator{% endblock %}
+
+{% block content %}
+<div class="container">
+  <div class="row mb-4">
+    <div class="col">
+      <h1><i class="fas fa-check-circle"></i> Exam Result</h1>
+    </div>
+  </div>
+
+  <!-- Result Header -->
+  <div class="card mb-4">
+    <div class="card-body">
+      <div class="row">
+        <div class="col-md-6">
+          <h5>Exam Title</h5>
+          <p class="h4">{{ answer_sheet.exam.title }}</p>
+          <p><strong>Subject:</strong> {{ answer_sheet.exam.subject }}</p>
+        </div>
+        <div class="col-md-6 text-md-end">
+          <h5>Your Result</h5>
+          <div class="mb-3">
+            <span class="h2 text-success"
+              >{{ result.obtained_marks }}/{{ answer_sheet.exam.total_marks
+              }}</span
+            >
+          </div>
+          <span class="badge bg-success" style="font-size: 1.2rem"
+            >{{ result.percentage|floatformat:1 }}% - Grade {{ result.grade
+            }}</span
+          >
+          <div class="mt-2">
+            <span class="badge {% if result.percentage >= 50 %}bg-success{% else %}bg-danger{% endif %}">
+              {% if result.percentage >= 50 %}Pass{% else %}Fail{% endif %}
+            </span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row">
+    <!-- Marks Breakdown -->
+    <div class="col-md-6 mb-4">
+      <div class="card">
+        <div class="card-header bg-primary text-white">
+          <h5 class="mb-0">Marks Breakdown</h5>
+        </div>
+        <div class="card-body">
+          <table class="table">
+            <tr>
+              <td><strong>Automated Marks</strong></td>
+              <td>{{ result.auto_marks|floatformat:2 }}</td>
+            </tr>
+            {% if similarity_details %}
+            <tr>
+              <td><strong>Keyword Match</strong></td>
+              <td>{{ similarity_details.keyword_score }}%</td>
+            </tr>
+            <tr>
+              <td><strong>Text Similarity</strong></td>
+              <td>{{ similarity_details.similarity_score }}%</td>
+            </tr>
+            <tr>
+              <td><strong>Keyword Weight</strong></td>
+              <td>{{ similarity_details.auto_weight }}%</td>
+            </tr>
+            <tr>
+              <td><strong>NLP Weight</strong></td>
+              <td>{{ similarity_details.nlp_weight }}%</td>
+            </tr>
+            {% endif %}
+            {% if result.teacher_marks %}
+            <tr>
+              <td><strong>Teacher Marks</strong></td>
+              <td class="text-success">
+                {{ result.teacher_marks|floatformat:2 }}
+              </td>
+            </tr>
+            {% endif %}
+            <tr class="table-active">
+              <td><strong>Final Marks</strong></td>
+              <td class="h5">{{ result.obtained_marks|floatformat:2 }}</td>
+            </tr>
+            <tr>
+              <td><strong>Percentage</strong></td>
+              <td><strong>{{ result.percentage|floatformat:1 }}%</strong></td>
+            </tr>
+            <tr>
+              <td><strong>Grade</strong></td>
+              <td>
+                <span
+                  class="badge bg-{% if result.grade == 'A' %}success{% elif result.grade == 'B' %}primary{% elif result.grade == 'C' %}info{% elif result.grade == 'D' %}warning{% else %}danger{% endif %}"
+                >
+                  {{ result.grade }}
+                </span>
+              </td>
+            </tr>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- Feedback -->
+    <div class="col-md-6 mb-4">
+      <div class="card">
+        <div class="card-header bg-info text-white">
+          <h5 class="mb-0">Feedback</h5>
+        </div>
+        <div class="card-body">
+          {% if result.teacher_feedback %}
+          <div class="mb-3">
+            <h6>Teacher's Feedback</h6>
+            <p>{{ result.teacher_feedback }}</p>
+          </div>
+          {% endif %}
+
+          {% if result.feedback %}
+          <div>
+            <h6>System Feedback</h6>
+            <p class="text-muted">{{ result.feedback }}</p>
+          </div>
+          {% endif %}
+
+          {% if not result.teacher_feedback and not result.feedback %}
+          <p class="text-muted">No feedback available yet.</p>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row mb-4">
+    <div class="col">
+      <div class="card">
+        <div class="card-header">
+          <h5 class="mb-0">Exam Details</h5>
+        </div>
+        <div class="card-body">
+          <div class="row">
+            <div class="col-md-4">
+              <p>
+                <strong>Total Marks:</strong> {{ answer_sheet.exam.total_marks
+                }}
+              </p>
+            </div>
+            <div class="col-md-4">
+              <p>
+                <strong>Duration:</strong> {{ answer_sheet.exam.duration }}
+                minutes
+              </p>
+            </div>
+            <div class="col-md-4">
+              <p>
+                <strong>Evaluated On:</strong> {{ result.evaluated_at|date:"d M,
+                Y H:i" }}
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Navigation -->
+  <div class="d-flex gap-2 flex-wrap">
+    <a
+      href="{% url 'view_answer_sheet' answer_sheet.pk %}"
+      class="btn btn-primary"
+    >
+      <i class="fas fa-file"></i> View Answer Sheet
+    </a>
+    {% if user.is_staff %}
+    <!-- Teacher Navigation -->
+    <a href="{% url 'exam_detail' answer_sheet.exam.pk %}" class="btn btn-info">
+      <i class="fas fa-arrow-left"></i> Back to Exam
+    </a>
+    <a href="{% url 'teacher_dashboard' %}" class="btn btn-secondary">
+      <i class="fas fa-home"></i> Teacher Dashboard
+    </a>
+    {% else %}
+    <!-- Student Navigation -->
+    <a href="{% url 'student_results' %}" class="btn btn-secondary">
+      <i class="fas fa-list"></i> All Results
+    </a>
+    <a href="{% url 'student_dashboard' %}" class="btn btn-info">
+      <i class="fas fa-home"></i> Dashboard
+    </a>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,132 @@
+{% extends 'base.html' %} {% block title %}Teacher Signup - Smart Exam
+Evaluator{% endblock %} {% block content %}
+<div class="container">
+  <div class="row justify-content-center">
+    <div class="col-md-6">
+      <div class="card shadow mt-5">
+        <div class="card-body p-5">
+          <h3 class="card-title text-center mb-4">Teacher Registration</h3>
+
+          <form method="POST">
+            {% csrf_token %}
+
+            <!-- User Credentials -->
+            <div class="mb-3">
+              <label for="{{ form.username.id_for_label }}" class="form-label"
+                >Username</label
+              >
+              {{ form.username }} {% if form.username.errors %}
+              <div class="text-danger small">{{ form.username.errors }}</div>
+              {% endif %}
+            </div>
+
+            <div class="row">
+              <div class="col-md-6 mb-3">
+                <label
+                  for="{{ form.first_name.id_for_label }}"
+                  class="form-label"
+                  >First Name</label
+                >
+                {{ form.first_name }}
+              </div>
+              <div class="col-md-6 mb-3">
+                <label
+                  for="{{ form.last_name.id_for_label }}"
+                  class="form-label"
+                  >Last Name</label
+                >
+                {{ form.last_name }}
+              </div>
+            </div>
+
+            <div class="mb-3">
+              <label for="{{ form.email.id_for_label }}" class="form-label"
+                >Email</label
+              >
+              {{ form.email }}
+            </div>
+
+            <!-- Teacher Information -->
+            <div class="mb-3">
+              <label
+                for="{{ form.employee_id.id_for_label }}"
+                class="form-label"
+                >Employee ID</label
+              >
+              {{ form.employee_id }} {% if form.employee_id.errors %}
+              <div class="text-danger small">{{ form.employee_id.errors }}</div>
+              {% endif %}
+            </div>
+
+            <div class="mb-3">
+              <label for="{{ form.department.id_for_label }}" class="form-label"
+                >Department</label
+              >
+              {{ form.department }}
+            </div>
+
+            <div class="mb-3">
+              <label
+                for="{{ form.specialization.id_for_label }}"
+                class="form-label"
+                >Specialization (Optional)</label
+              >
+              {{ form.specialization }}
+            </div>
+
+            <div class="mb-3">
+              <label for="{{ form.phone.id_for_label }}" class="form-label"
+                >Phone (Optional)</label
+              >
+              {{ form.phone }}
+            </div>
+
+            <!-- Password -->
+            <div class="mb-3">
+              <label for="{{ form.password1.id_for_label }}" class="form-label"
+                >Password</label
+              >
+              {{ form.password1 }} {% if form.password1.errors %}
+              <div class="text-danger small">{{ form.password1.errors }}</div>
+              {% endif %}
+              <small class="text-muted d-block mt-2">
+                {{ form.password1.help_text|safe }}
+              </small>
+            </div>
+
+            <div class="mb-3">
+              <label for="{{ form.password2.id_for_label }}" class="form-label"
+                >Confirm Password</label
+              >
+              {{ form.password2 }}
+            </div>
+
+            <button type="submit" class="btn btn-warning w-100">
+              Create Account
+            </button>
+          </form>
+
+          <p class="text-center mt-3">
+            Already have an account? <a href="{% url 'login' %}">Login here</a>
+          </p>
+          <p class="text-center">
+            Are you a student?
+            <a href="{% url 'student_signup' %}">Student signup</a>
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+  form input,
+  form select {
+    width: 100%;
+    padding: 0.5rem;
+    border: 1px solid #ddd;
+    border-radius: 0.25rem;
+    margin-top: 0.25rem;
+  }
+</style>
+{% endblock %}

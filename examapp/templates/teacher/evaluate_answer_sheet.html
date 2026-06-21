@@ -1,0 +1,126 @@
+{% extends 'base.html' %} {% block title %}Evaluate Answer Sheet - Smart Exam
+Evaluator{% endblock %} {% block content %}
+<div class="container">
+  <div class="row mb-4">
+    <div class="col">
+      <h1><i class="fas fa-check"></i> Evaluate Answer Sheet</h1>
+      <p class="text-muted">
+        Exam: <strong>{{ answer_sheet.exam.title }}</strong> · Student:
+        <strong>{{ answer_sheet.student.get_full_name }}</strong>
+      </p>
+    </div>
+  </div>
+
+  <!-- Exam & Student Info -->
+  <div class="row mb-4">
+    <div class="col-md-6">
+      <div class="card">
+        <div class="card-body">
+          <p><strong>Subject:</strong> {{ answer_sheet.exam.subject }}</p>
+          <p><strong>Total Marks:</strong> {{ answer_sheet.exam.total_marks }}</p>
+          <p><strong>Duration:</strong> {{ answer_sheet.exam.duration }} minutes</p>
+          <p><strong>Automated Marks:</strong> <span class="badge bg-info">{{ result.auto_marks|floatformat:2 }} / {{ answer_sheet.exam.total_marks }}</span></p>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-6">
+      <div class="card">
+        <div class="card-body">
+          <p><strong>Student Name:</strong> {{ answer_sheet.student.get_full_name }}</p>
+          <p><strong>Submitted:</strong> {{ answer_sheet.uploaded_at|date:"d M, Y H:i" }}</p>
+          <p><strong>Status:</strong> <span class="badge bg-primary">{{ answer_sheet.get_status_display }}</span></p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Student's Full Answer -->
+  <div class="row mb-4">
+    <div class="col">
+      <div class="card">
+        <div class="card-header bg-primary text-white">
+          <h5 class="mb-0"><i class="fas fa-file-alt"></i> Student's Answer</h5>
+        </div>
+        <div class="card-body" style="max-height: 600px; overflow-y: auto; background-color: #f8f9fa; border-radius: 4px; padding: 20px;">
+          <pre style="white-space: pre-wrap; word-wrap: break-word; margin: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; line-height: 1.6;">{{ answer_sheet.extracted_text }}</pre>
+        </div>
+        <div class="card-footer text-muted">
+          <small><i class="fas fa-info-circle"></i> Extracted from: <strong>{{ answer_sheet.file.name }}</strong></small>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Evaluation Form -->
+  <div class="row mb-4">
+    <div class="col-md-8 offset-md-2">
+      <div class="card">
+        <div class="card-header bg-success text-white">
+          <h5 class="mb-0"><i class="fas fa-edit"></i> Evaluation & Marks</h5>
+        </div>
+        <div class="card-body">
+          <div class="alert alert-info mb-4">
+            <i class="fas fa-lightbulb"></i>
+            <strong>Tip:</strong> Review the student's answer above carefully before assigning marks and feedback.
+          </div>
+
+          <form method="POST">
+            {% csrf_token %}
+
+            <div class="mb-4">
+              <label for="{{ form.teacher_marks.id_for_label }}" class="form-label">
+                <strong>Award Marks</strong> (out of {{ answer_sheet.exam.total_marks }})
+              </label>
+              {{ form.teacher_marks }}
+              <small class="form-text text-muted d-block mt-2">
+                Leave blank to keep the automated marks ({{ result.auto_marks|floatformat:2 }})
+              </small>
+              {% if form.teacher_marks.errors %}
+              <div class="text-danger small mt-2">{{ form.teacher_marks.errors }}</div>
+              {% endif %}
+            </div>
+
+            <div class="mb-4">
+              <label for="{{ form.teacher_feedback.id_for_label }}" class="form-label">
+                <strong>Your Feedback</strong>
+              </label>
+              {{ form.teacher_feedback }}
+              <small class="form-text text-muted d-block mt-2">
+                Provide constructive feedback for the student to help them improve
+              </small>
+              {% if form.teacher_feedback.errors %}
+              <div class="text-danger small mt-2">{{ form.teacher_feedback.errors }}</div>
+              {% endif %}
+            </div>
+
+            <div class="d-grid gap-2">
+              <button type="submit" class="btn btn-success btn-lg">
+                <i class="fas fa-check-circle"></i> Save Evaluation & Send Feedback
+              </button>
+              <a href="{% url 'exam_detail' answer_sheet.exam.pk %}" class="btn btn-outline-secondary">
+                <i class="fas fa-times"></i> Cancel
+              </a>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Download Original File -->
+  <div class="row">
+    <div class="col-md-8 offset-md-2">
+      <div class="card bg-light">
+        <div class="card-body">
+          <p class="mb-2">
+            <strong>Need to see the original file?</strong>
+          </p>
+          <a href="{{ answer_sheet.file.url }}" class="btn btn-primary btn-sm" target="_blank">
+            <i class="fas fa-download"></i> Download Original Answer Sheet
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
