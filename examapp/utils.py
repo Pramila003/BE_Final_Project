@@ -257,6 +257,14 @@ class EvaluationEngine:
         combined_score = (keyword_score * keyword_weight) + (nlp_score * nlp_weight)
         combined_score = combined_score / (keyword_weight + nlp_weight)
 
+        # Penalize highly partial submissions by scaling with answer length proportion.
+        # This makes the score reflect how much of the expected answer is actually present.
+        student_clean = TextProcessor.clean_text(student_answer)
+        model_clean = TextProcessor.clean_text(model_answer)
+        if model_clean:
+            length_ratio = min(len(student_clean) / max(len(model_clean), 1), 1.0)
+            combined_score *= length_ratio
+
         return min(combined_score, 1.0)
 
 
